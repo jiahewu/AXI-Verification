@@ -10,6 +10,14 @@ This document is derived from the RTL in `des/`. It describes architecture, inte
 | **Purpose** | Connect **4 AXI masters** (PROC0–PROC3) to **4 AXI slaves** (SLAVE4–SLAVE7) via an **8-node 2×4 mesh NoC** with packetized flits. |
 | **Style** | AXI3-oriented (separate **WID**; 128-bit **WDATA/RDATA**). |
 
+### 1.1 Verification-oriented ordering contract
+
+For **functional verification** of this interconnect (see `VERIFICATION_PLAN.md`), the following **port-level** rules are assumed unless stated otherwise:
+
+- **Per master, no AXI-style out-of-order completion** at PROC0–PROC3: **read** responses (**R**) are expected in the same order as **issued read addresses (AR)**. **Write** responses (**B**) are expected in the same order as completed **AW+W** pairs.
+- **Per master, write visibility order**: the sequence of write transactions reaching a slave (AW+W accepted at the slave) preserves the **issue order** of those transactions from that master (the RTL uses per-MID staging and arbitration; see §7–§8).
+- Internal **CTR** / **reorder buffers** in `SI` and `master_interface` exist to **tag and match** flits through the NoC; they do **not** change the verification contract above for supported testbench stimulus.
+
 ---
 
 ## 2. External interface summary
